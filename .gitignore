@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+*.pfc
+*.bidx
+.pfc_buffer.*
+.env
+local-archives/
+archive_logs/
+test-archives/
+test-logs/
+.pytest_cache/
+.deepeval/

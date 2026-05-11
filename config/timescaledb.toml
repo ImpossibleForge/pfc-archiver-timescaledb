@@ -1,0 +1,62 @@
+# pfc-archiver-timescaledb — TimescaleDB Configuration Example
+# =============================================================
+# Copy this file, adjust values, then run:
+#   python pfc_archiver_timescaledb.py --config config/timescaledb.toml --dry-run
+#   python pfc_archiver_timescaledb.py --config config/timescaledb.toml --once
+#   python pfc_archiver_timescaledb.py --config config/timescaledb.toml   # daemon mode
+
+# ---------------------------------------------------------------------------
+# Source database
+# ---------------------------------------------------------------------------
+[db]
+db_type   = "timescaledb"
+host      = "localhost"
+port      = 5432                  # Standard PostgreSQL port
+user      = "postgres"
+password  = ""                    # set your password here
+dbname    = "postgres"
+schema    = "public"              # PostgreSQL schema (default: public)
+table     = "sensor_data"         # hypertable to archive
+ts_column = "time"                # designated timestamp column (timestamptz)
+
+# ---------------------------------------------------------------------------
+# Archive settings
+# ---------------------------------------------------------------------------
+[archive]
+# Data older than retention_days will be archived + (optionally) removed
+retention_days         = 90
+
+# Partition size: each archive file covers partition_days of data.
+# IMPORTANT: For drop_chunks() to remove data cleanly, partition_days should
+# match your hypertable's chunk_time_interval (default: 7 days).
+# Check with: SELECT * FROM timescaledb_information.dimensions;
+partition_days         = 7
+
+# Archive destination:
+#   S3:    "s3://my-bucket/cold-storage/"
+#   Local: "/mnt/nas/pfc-archives/"  or  "./local-archives/"
+output_dir             = "./local-archives/"
+
+# S3 options (only used if output_dir starts with s3://)
+# s3_region     = "eu-central-1"
+# s3_endpoint   = ""              # leave empty for AWS, or MinIO URL
+# s3_access_key = ""              # leave empty to use env vars / IAM role
+# s3_secret_key = ""
+
+# Verify archive row count == exported row count before deleting from DB
+verify                 = true
+
+# DROP archived chunks from TimescaleDB after successful verify.
+# Uses drop_chunks() — far more efficient than row-level DELETE.
+# Set to false first to test without data loss risk!
+delete_after_archive   = false    # ← change to true when confident
+
+# Directory for JSON run logs
+log_dir                = "./archive_logs/"
+
+# ---------------------------------------------------------------------------
+# Daemon settings (ignored when --once is used)
+# ---------------------------------------------------------------------------
+[daemon]
+# How often to check for new archivable partitions (in seconds)
+interval_seconds = 3600           # 1 hour

@@ -1,0 +1,4 @@
+psycopg2-binary>=2.9
+tomli>=2.0; python_version < "3.11"
+# Optional S3 support:
+# boto3>=1.26
